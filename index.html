@@ -1,0 +1,91 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TI3062 · Proyecto 15</title>
+<style>
+:root{--ink:#1f2a33;--bg:#f6f7f5;--card:#fff;--ln:#d5dad7;--ac:#0f766e;--mu:#5d6b73}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebe9;--bg:#151b1f;--card:#1d252a;--ln:#33404a;--ac:#2dd4bf;--mu:#9aa9b1}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 20px;border-bottom:1px solid var(--ln)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:5px 11px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac)}
+main{padding:20px;max-width:1200px;margin:auto}h2{font-size:16px;margin:22px 0 8px}
+.w{overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{padding:4px;border-bottom:1px solid var(--ln);vertical-align:top;text-align:left}th{font-size:13px;color:var(--mu);font-weight:600}
+td input,td select,td textarea{width:100%;min-width:110px;background:transparent;border:1px solid transparent;border-radius:4px;padding:3px}
+td input:hover,td textarea:hover{border-color:var(--ln)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.f label{display:block;font-size:13px;color:var(--mu)}
+.f input,.f textarea{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:6px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k div{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:12px}.k b{display:block;font-size:26px}
+img.t{max-height:50px}
+</style></head><body>
+<header><h1>Gestión del proyecto TI3062 · Lista 15</h1><div><button id="imp">Importar JSON</button> <button id="exp">Exportar JSON</button> <button id="rst">Cargar datos del repositorio</button> <button class="pri" id="gen">Generar PDF</button></div></header>
+<nav id="nav"></nav><main id="m"></main><input type="file" id="fi" accept=".json" hidden>
+<script src="lib/jspdf.umd.min.js"></script><script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script>
+const KEY='ti3062-15',ROL='sel:administración,desarrollo,auditoría',EST='sel:Pendiente,En curso,Hecha';
+const O=(k,t,f)=>({o:1,k,t,f}),L=(k,t,c)=>({k,t,c}),B={};
+[O('meta','Datos del proyecto',[['estudiante','Estudiante'],['numeroLista','Número de lista'],['urlSistema','URL del sistema'],['urlRepo','URL del repositorio']]),
+L('hitos','Hitos',[['id','ID'],['nombre','Nombre'],['inicio','Inicio','date'],['fin','Término','date']]),
+L('tareas','Tareas',[['id','ID'],['hito','Hito'],['nombre','Tarea','t'],['responsable','Responsable'],['rol','Rol',ROL],['inicio','Inicio','date'],['fin','Término','date'],['dep','Dependencia'],['estado','Estado',EST]]),
+O('problema','Problemática',[['contexto','Contexto','t'],['actores','Actores','t'],['procesos','Procesos afectados','t'],['necesidades','Necesidades críticas','t']]),
+L('caracteristicas','Características clave',[['texto','Característica','t'],['diseno','Ligada al diseño','t']]),
+L('requerimientos','Requerimientos',[['id','ID'],['tipo','Tipo','sel:RF,RNF'],['texto','Descripción','t'],['control','Control NIST']]),
+L('limitaciones','Dependencias y limitaciones',[['tipo','Tipo','sel:Dependencia,Limitación'],['texto','Descripción','t'],['impacto','Impacto en la arquitectura','t']]),
+L('alternativas','Alternativas cloud',[['proveedor','Proveedor'],['servicio','Servicio equivalente'],['seguridad','Seguridad','t'],['disp','Disponibilidad','t'],['costo','Costo mensual estimado'],['fuente','Fuente (calculadora oficial)'],['beneficios','Beneficios','t'],['limitaciones','Limitaciones','t'],['riesgos','Riesgos','t']]),
+O('cloudSel','Selección justificada',[['texto','Justificación frente a RF/RNF y Gobierno TI','t']]),
+L('componentes','Componentes y control de acceso',[['nombre','Componente'],['acceso','Control de acceso','t'],['rol','Rol protector']]),
+L('controles','Controles NIST SP 800-53 Rev. 5',[['codigo','Código'],['capa','Capa','sel:identidad,red,aplicación,proveedor'],['riesgo','Riesgo mitigado','t'],['punto','Punto de aplicación','t'],['req','Requerimiento'],['estado','Estado','sel:Planificado,Implementado'],['just','Justificación e impacto','t']]),
+O('infra','Topología y disponibilidad',[['topologia','Topología','t'],['az','Zona de disponibilidad (justificación)','t'],['disp','Respaldo, restauración y snapshots','t']]),
+L('sg','Security Groups',[['sg','Security Group'],['puerto','Entrada'],['origen','Origen']]),
+L('endurecimiento','Endurecimiento del SO',[['item','Control'],['detalle','Configuración aplicada','t']]),
+L('bitacora','Bitácora de implementación',[['fecha','Fecha','date'],['responsable','Responsable'],['config','Configuración realizada','t'],['evid','Evidencia']]),
+L('evidencias','Evidencias',[['id','ID'],['titulo','Título'],['descripcion','Descripción','t'],['ref','Tarea o control'],['imagen','Captura','img']]),
+L('pruebas','Pruebas de validación',[['id','ID'],['objetivo','Objetivo','t'],['comando','Comando','t'],['esperado','Resultado esperado','t'],['obtenido','Resultado obtenido','t'],['estado','Estado','sel:Pendiente,Aprobada,Fallida'],['control','Control NIST'],['evid','Evidencia']]),
+L('hallazgos','Hallazgos',[['id','ID'],['tipo','Tipo','sel:Falla,Desviación,Comportamiento esperado,Riesgo'],['desc','Descripción','t'],['req','RF/RNF'],['control','Control NIST'],['impacto','Riesgo e impacto','t']]),
+O('cia','Análisis CIA',[['c','Confidencialidad: controles que la protegen','t'],['i','Integridad: controles que la protegen','t'],['d','Disponibilidad: controles que la protegen','t']]),
+L('riesgos','Riesgos residuales y mejoras',[['riesgo','Riesgo residual','t'],['impacto','Impacto en la continuidad','t'],['mejora','Acción de mejora','t'],['nist','Control NIST']]),
+O('gobierno','Coherencia con Gobierno TI',[['identidad','Identidad','t'],['acceso','Acceso','t'],['monitoreo','Monitoreo','t'],['continuidad','Continuidad','t'],['respaldo','Respaldo','t']])
+].forEach(b=>B[b.k]=b);
+const T={Panel:['meta'],Plan:['hitos','tareas'],Problemática:['problema','caracteristicas','requerimientos','limitaciones'],Cloud:['alternativas','cloudSel'],NIST:['componentes','controles'],Implementación:['infra','sg','endurecimiento','bitacora','evidencias'],Validación:['pruebas','hallazgos'],Cierre:['cia','riesgos','gobierno']};
+const PS=[['1. Planificación y gestión',['hitos','tareas']],['2. Problemática, características y requerimientos',['problema','caracteristicas','requerimientos','limitaciones']],['3. Alternativas cloud y selección',['alternativas','cloudSel']],['4. Controles NIST',['componentes','controles']],['5. Implementación',['infra','sg','endurecimiento','bitacora','evidencias']],['6. Validación',['pruebas','hallazgos']],['7. Evaluación final',['cia','riesgos','gobierno']]];
+let D={},cur='Panel';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage[KEY]=JSON.stringify(D)}catch(e){alert('Almacenamiento del navegador lleno: exporta el JSON y reduce el tamaño de las capturas.')}};
+function inp(v,t,a){
+ if(t&&t.startsWith('sel:'))return`<select ${a}>${t.slice(4).split(',').map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select>`;
+ if(t=='t')return`<textarea rows=2 ${a}>${esc(v)}</textarea>`;
+ if(t=='img')return`<input type=file accept="image/*" ${a}>${v?`<img class=t src="${v}">`:''}`;
+ return`<input${t=='date'?' type=date':''} value="${esc(v)}" ${a}>`}
+function blk(k){const b=B[k],d=D[k]??(D[k]=b.o?{}:[]);
+ if(b.o)return`<h2>${b.t}</h2><div class=f>${b.f.map(([f,l,t])=>`<div><label>${l}</label>${inp(d[f],t,`data-k=${k} data-f=${f}`)}</div>`).join('')}</div>`;
+ return`<h2>${b.t} <button data-add=${k}>Agregar</button></h2><div class=w><table><tr>${b.c.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${d.map((r,i)=>`<tr>${b.c.map(([f,l,t])=>`<td>${inp(r[f],t,`data-k=${k} data-i=${i} data-f=${f}`)}</td>`).join('')}<td><button data-del=${k} data-i=${i} title="Eliminar fila">×</button></td></tr>`).join('')}</table></div>`}
+function stats(){const t=D.tareas||[],n=s=>t.filter(x=>x.estado==s).length,p=D.pruebas||[],c=D.controles||[];
+ return[['Avance',t.length?Math.round(100*(n('Hecha')+.5*n('En curso'))/t.length)+'%':'0%'],['Tareas pendientes',n('Pendiente')],['Tareas en curso',n('En curso')],['Tareas hechas',n('Hecha')],['Controles implementados',c.filter(x=>x.estado=='Implementado').length+' de '+c.length],['Pruebas aprobadas',p.filter(x=>x.estado=='Aprobada').length],['Pruebas fallidas',p.filter(x=>x.estado=='Fallida').length],['Riesgos residuales',(D.riesgos||[]).length]]}
+function show(t){cur=t;nav.innerHTML=Object.keys(T).map(n=>`<button class="${n==t?'on':''}" data-t="${n}">${n}</button>`).join('');
+ m.innerHTML=(t=='Panel'?`<h2>Indicadores</h2><div class=k>${stats().map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>`:'')+T[t].map(blk).join('')}
+nav.onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+m.oninput=e=>{const t=e.target,{k,i,f}=t.dataset;if(!k||t.type=='file')return;(i==null?D[k]:D[k][i])[f]=t.value;save()};
+m.onchange=e=>{const t=e.target;if(t.type!='file'||!t.files[0])return;comprimir(t.files[0],u=>{D[t.dataset.k][t.dataset.i].imagen=u;save();show(cur)})};
+m.onclick=e=>{const t=e.target.dataset;
+ if(t.add)D[t.add].push(Object.fromEntries(B[t.add].c.map(c=>[c[0],(c[2]||'').startsWith('sel:')?c[2].slice(4).split(',')[0]:''])));
+ else if(t.del)D[t.del].splice(t.i,1);else return;save();show(cur)};
+function comprimir(f,cb){const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{const s=Math.min(1,1000/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};i.src=r.result};r.readAsDataURL(f)}
+exp.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='proyecto-15.json';a.click()};
+imp.onclick=()=>fi.click();
+fi.onchange=async()=>{try{D=JSON.parse(await fi.files[0].text());save();show(cur)}catch(e){alert('El archivo no es un JSON válido.')}fi.value=''};
+rst.onclick=async()=>{if(confirm('Se reemplazarán los datos del navegador por los de data/proyecto-15.json. ¿Continuar?')){D=await(await fetch('data/proyecto-15.json')).json();save();show(cur)}};
+gen.onclick=()=>{const{jsPDF}=window.jspdf,d=new jsPDF(),M=D.meta||{};let y;
+ d.setFontSize(20);d.text('Proyecto Integrador de Seguridad en Infraestructura Cloud y Redes',14,40,{maxWidth:180});
+ d.setFontSize(12);d.autoTable({startY:70,theme:'plain',body:[['Asignatura','TI3062'],['Estudiante',M.estudiante||''],['Número de lista',M.numeroLista||''],['Fecha de generación',new Date().toLocaleString('es-CL')],['URL del sistema',M.urlSistema||''],['URL del repositorio',M.urlRepo||'']]});
+ PS.forEach(([t,ks])=>{d.addPage();y=18;d.setFontSize(15);d.text(t,14,y);y+=8;
+  if(ks.includes('tareas')){d.setFontSize(10);d.text('Avance global: '+stats()[0][1],14,y);y+=4}
+  ks.forEach(k=>{const b=B[k],v=D[k]||(b.o?{}:[]),n=b.o?2:b.c.filter(c=>c[2]!='img').length,cols=b.o?null:b.c.filter(c=>c[2]!='img'),
+   rows=b.o?b.f.map(([f,l])=>[l,v[f]||'']):(k=='tareas'?[...v].sort((a,c)=>(a.rol||'').localeCompare(c.rol||'')):v).map(r=>cols.map(c=>r[c[0]]||''));
+   d.autoTable({startY:y,styles:{fontSize:n>6?6.5:8.5},headStyles:{fillColor:[15,118,110]},head:[[{content:b.t,colSpan:n}]].concat(b.o?[]:[cols.map(c=>c[1])]),body:rows,columnStyles:b.o?{0:{cellWidth:50,fontStyle:'bold'}}:{}});
+   y=d.lastAutoTable.finalY+8;
+   if(k=='evidencias')v.filter(e=>e.imagen).forEach(e=>{const p=d.getImageProperties(e.imagen),w=Math.min(120,180),h=p.height*w/p.width;
+    if(y+h+10>285){d.addPage();y=18}d.setFontSize(9);d.text((e.id||'')+' · '+(e.titulo||'')+' ('+(e.ref||'')+')',14,y);d.addImage(e.imagen,'JPEG',14,y+2,w,h);y+=h+10})})});
+ d.save('informe-tecnico-15.pdf')};
+(async()=>{try{D=JSON.parse(localStorage[KEY])}catch(e){}if(!D||!Object.keys(D).length){try{D=await(await fetch('data/proyecto-15.json')).json()}catch(e){D={};alert('Abre el sitio desde un servidor (Cloudflare Pages) o importa el JSON.')}}show('Panel')})();
+</script></body></html>
